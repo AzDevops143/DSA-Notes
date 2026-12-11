@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search for Students</title>
+<meta name="claude:search" content="An interactive lesson that teaches binary search in Python to beginners: a dictionary analogy, a live step-by-step visualiser for normal search, first occurrence and last occurrence with your own numbers, the matching Python line highlighted at each step, line-by-line explanations, common mistakes, a quick quiz and LeetCode practice links. Bright, large-text classroom style.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient teacher at the whiteboard; short sentences, no jargon without an example.
+   IDEA: a classroom whiteboard: numbers in boxes, three coloured pointer magnets, the code beside it.
+   PICTURE: the live array with low, mid and high moving under it while the Python line lights up.
+   COLOUR and TYPE: always bright: white paper, deep ink, blue for mid, green for found, grey for thrown away; no orange; Atkinson Hyperlegible and JetBrains Mono.
+   LAYOUT: one column of numbered lessons; the visualiser is wide with code beside it, stacking on small screens. */
+:root{color-scheme:light;--bg:#F5F8FC;--paper:#fff;--ink:#0F172A;--ink2:#334155;--ink3:#475569;--line:#CBD5E1;--soft:#EEF2F7;--blue:#1D4ED8;--blueBg:#DBEAFE;--blueSoft:#EFF6FF;--green:#15803D;--greenBg:#DCFCE7;--red:#BE123C;--redBg:#FFE4E6;--purple:#6D28D9;--purpleBg:#EDE9FE}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 "Atkinson Hyperlegible",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-weight:700}
+button:hover{background:var(--soft)}
+:is(button,input,select,a):focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}.pri:hover{background:#1E40AF}
+input,select{min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em}
+code{background:var(--soft);padding:1px 6px;border-radius:6px}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:24px 26px}
+.muted{color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--paper);border-bottom:2px solid var(--line);padding:44px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+.kicker{font-weight:700;color:var(--blue);letter-spacing:.04em;font-size:16px}
+.hero h1{font-size:clamp(36px,5vw,56px);margin:8px 0 14px}
+.hero p{font-size:21px;margin:0 0 12px;color:var(--ink2)}
+.byline{font-size:17px;color:var(--ink2);margin-top:4px}.byline a{color:var(--blue);font-weight:700}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.jump a{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.jump a:first-child{background:var(--blue);border-color:var(--blue);color:#fff}
+.dict{display:flex;flex-direction:column;gap:10px}
+.dstep{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;background:var(--blueSoft);border-radius:14px;padding:12px 16px}
+.dstep b{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="kicker">DSA LESSON · PYTHON</div>
+    <div class="byline">Prepared by <b>Charantej</b> · <a href="mailto:germancharan@gmail.com">germancharan@gmail.com</a></div>
+    <h1>Binary search, step by step</h1>
+    <p>Find a number in a <b>sorted</b> list by checking the middle and throwing away half the list every time.</p>
+    <p class="muted">1,000,000 numbers? You need at most <b>20 checks</b>.</p>
+    <div class="jump"><a href="#play">Try it live</a><a href="#code">Python code</a><a href="#quiz">Quick quiz</a></div>
+  </div>
+  <div class="card dict" aria-label="Dictionary example">
+    <div style="font-weight:700;font-size:20px">How you find "Python" in a dictionary</div>
+    <div class="dstep"><b>1</b><span>Open the middle. You see <b>M</b>.</span></div>
+    <div class="dstep"><b>2</b><span>P comes after M, so ignore the whole <b>first half</b>.</span></div>
+    <div class="dstep"><b>3</b><span>Open the middle of what's left. You see <b>S</b>. P is before S, so ignore the right part.</span></div>
+    <div class="dstep"><b>4</b><span>Keep halving until you land on <b>Python</b>. That's binary search.</span></div>
+  </div>
+</div></header>
+
+<style>
+section{padding:44px 0 8px}
+.sh{display:flex;gap:14px;align-items:baseline;margin-bottom:16px}
+.sh .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.sh h2{font-size:clamp(26px,3.2vw,34px)}
+.lead{font-size:20px;color:var(--ink2);margin:0 0 18px;max-width:62ch}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}@media(max-width:640px){.race{grid-template-columns:1fr}}
+.race .box{border-radius:16px;padding:18px 20px}
+.race .big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.race .lin{background:var(--redBg);color:#881337}.race .bin{background:var(--greenBg);color:#14532D}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:30px}
+</style>
+<main>
+<section><div class="wrap">
+  <div class="sh"><span class="n">1</span><h2>Why it's so fast</h2></div>
+  <p class="lead">A <b>linear search</b> checks items one by one. <b>Binary search</b> halves the list every check. Drag the slider to change the list size.</p>
+  <div class="card">
+    <label for="nSlide" style="font-weight:700">List size: <span id="nOut" class="mono"></span> items</label>
+    <input type="range" id="nSlide" min="1" max="7" step="0.01" value="3">
+    <div class="race">
+      <div class="box lin"><div style="font-weight:700">Linear search, worst case</div><div class="big" id="linOut"></div><div>checks</div></div>
+      <div class="box bin"><div style="font-weight:700">Binary search, worst case</div><div class="big" id="binOut"></div><div>checks</div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.vz{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.vz{grid-template-columns:1fr}}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.modes button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.setup{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:16px}
+@media(max-width:640px){.setup{grid-template-columns:1fr 1fr}.setup .wide{grid-column:1/-1}}
+.setup label{display:grid;gap:4px;font-weight:700;font-size:16px}
+.err{color:var(--red);font-size:16px;font-weight:700;min-height:24px;margin-top:6px}
+.note{color:var(--purple);font-size:16px;font-weight:700}
+.arr{--cols:16;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.idx{font-size:14px;text-align:center;color:var(--ink3);font-variant-numeric:tabular-nums}
+.cell{border:2px solid var(--line);border-radius:10px;text-align:center;padding:12px 0;font-size:clamp(14px,1.7vw,20px);font-weight:700;background:#fff;transition:background .25s,color .25s,border-color .25s,opacity .25s;font-variant-numeric:tabular-nums}
+.cell.out{background:var(--soft);color:#94A3B8;border-color:#E2E8F0}
+.cell.mid{background:var(--blueBg);color:var(--blue);border-color:var(--blue);border-width:3px}
+.cell.ans{background:var(--greenBg);color:var(--green);border-color:var(--green);border-width:3px}
+.ptr{min-height:56px;font-size:14px;font-weight:700;text-align:center;line-height:1.25}
+.ptr span{display:block}.ptr .lo{color:var(--purple)}.ptr .mi{color:var(--blue)}.ptr .hi{color:var(--red)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.vars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:560px){.vars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.var{border-radius:14px;padding:10px 14px;background:var(--soft)}
+.var small{display:block;font-weight:700;font-size:15px}.var b{font-size:28px;font-variant-numeric:tabular-nums}
+.var.lo small{color:var(--purple)}.var.mi small{color:var(--blue)}.var.hi small{color:var(--red)}.var.an{background:var(--greenBg)}.var.an small,.var.an b{color:var(--green)}
+.say{margin-top:14px;border-radius:16px;padding:16px 18px;background:var(--blueSoft);border:2px solid #BFDBFE;font-size:20px;min-height:86px}
+.say.ok{background:var(--greenBg);border-color:#86EFAC}.say.no{background:var(--redBg);border-color:#FDA4AF}
+.stepc{font-size:15px;font-weight:700;color:var(--ink3)}
+.code{font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:12px 0;overflow-x:auto}
+.cl{padding:3px 14px;white-space:pre;color:var(--ink2);border-left:5px solid transparent}
+.cl i{font-style:normal;color:#94A3B8;display:inline-block;width:28px}
+.cl.on{background:var(--blueBg);color:var(--ink);font-weight:700;border-left-color:var(--blue)}
+.cl.key{background:#F5F3FF}.cl.key.on{background:var(--blueBg)}
+.kw{color:#7C3AED}.fn{color:#1D4ED8}.cm{color:#15803D}.nu{color:#BE123C}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:10px}
+.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:18px;height:18px;border-radius:5px;display:inline-block;border:2px solid}
+.log{list-style:none;margin:12px 0 0;padding:0;font-size:16px;max-height:260px;overflow:auto;border-top:2px solid var(--soft)}
+.log li{padding:6px 0;border-bottom:1px solid var(--soft)}.log li.cur{font-weight:700;color:var(--blue)}
+</style>
+<section id="play"><div class="wrap">
+  <div class="sh"><span class="n">2</span><h2>Try it live</h2></div>
+  <p class="lead">Pick a mode, type your own sorted numbers (or keep ours), choose a target, then press <b>Next step</b>. Watch the pointers move and the Python line light up.</p>
+  <div class="card">
+    <div class="modes" role="group" aria-label="Search mode">
+      <button type="button" data-mode="normal" aria-pressed="true">Normal search</button>
+      <button type="button" data-mode="first" aria-pressed="false">First occurrence</button>
+      <button type="button" data-mode="last" aria-pressed="false">Last occurrence</button>
+    </div>
+    <p class="muted" id="modeHelp" style="margin:10px 0 0;font-size:17px"></p>
+    <form class="setup" id="setup">
+      <label class="wide">Numbers (comma separated)<input id="arrIn" value="1, 2, 2, 3, 5, 7, 7, 7, 7, 9, 10, 12, 12, 15, 18, 21" autocomplete="off"></label>
+      <label>Target<input id="tIn" type="number" value="7"></label>
+      <button class="pri" type="submit">Load</button>
+    </form>
+    <div class="err" id="err" role="alert"></div><div class="note" id="note"></div>
+    <div class="vz" style="margin-top:8px">
+      <div>
+        <div class="arr idx" id="idxRow" aria-hidden="true"></div>
+        <div class="arr" id="cells" style="margin:4px 0"></div>
+        <div class="arr ptr" id="ptrs" aria-hidden="true"></div>
+        <div class="legend"><span><i style="background:var(--blueBg);border-color:var(--blue)"></i>mid (checking now)</span><span><i style="background:var(--greenBg);border-color:var(--green)"></i>found / saved answer</span><span><i style="background:var(--soft);border-color:#E2E8F0"></i>thrown away</span></div>
+        <div class="ctl">
+          <button type="button" id="bReset">↺ Reset</button>
+          <button type="button" id="bBack">← Back</button>
+          <button type="button" class="pri" id="bNext">Next step →</button>
+          <button type="button" id="bPlay">▶ Auto play</button>
+          <label class="muted" style="font-size:16px;display:flex;gap:6px;align-items:center">Speed<select id="speed"><option value="2000">Slow</option><option value="1300" selected>Normal</option><option value="700">Fast</option></select></label>
+          <span class="stepc" id="stepc" aria-live="polite"></span>
+        </div>
+        <div class="vars">
+          <div class="var lo"><small>low</small><b id="vLo"></b></div>
+          <div class="var mi"><small>mid</small><b id="vMi"></b></div>
+          <div class="var hi"><small>high</small><b id="vHi"></b></div>
+          <div class="var an"><small id="vAnL">answer</small><b id="vAn"></b></div>
+        </div>
+        <div class="say" id="say" aria-live="polite"></div>
+      </div>
+      <div>
+        <div class="code" id="codeBox" aria-label="Python code"></div>
+        <ol class="log" id="log" aria-label="Steps so far"></ol>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+pre.full{font-family:"JetBrains Mono",Consolas,monospace;font-size:16px;background:#F8FAFC;border:2px solid var(--line);border-radius:16px;padding:16px 18px;overflow-x:auto;margin:0 0 18px;line-height:1.6}
+table.lbl{width:100%;border-collapse:collapse;font-size:18px}
+table.lbl th{text-align:left;background:var(--soft);padding:10px 12px;font-size:16px}
+table.lbl td{padding:10px 12px;border-top:2px solid var(--soft);vertical-align:top}
+table.lbl td:first-child{font-weight:700;color:var(--blue);width:60px}
+table.lbl td:nth-child(2){font-family:"JetBrains Mono",Consolas,monospace;font-size:15px;white-space:pre-wrap;width:38%}
+table.lbl tr.key td{background:#F5F3FF}
+@media(max-width:700px){table.lbl td:nth-child(2){width:auto}}
+.copy{float:right;min-height:38px;padding:4px 12px;font-size:15px}
+</style>
+<section id="code"><div class="wrap">
+  <div class="sh"><span class="n">3</span><h2>The Python code, line by line</h2></div>
+  <p class="lead">Three versions, one idea. The only difference is what happens when we find a match (the purple line).</p>
+  <div class="card">
+    <div class="tabs" role="tablist" id="codeTabs">
+      <button type="button" role="tab" data-t="normal" aria-selected="true">Normal search</button>
+      <button type="button" role="tab" data-t="first" aria-selected="false">First occurrence</button>
+      <button type="button" role="tab" data-t="last" aria-selected="false">Last occurrence</button>
+      <button type="button" role="tab" data-t="range" aria-selected="false">Both (LeetCode 34)</button>
+    </div>
+    <div id="codePanel"></div>
+  </div>
+</div></section>
+
+<style>
+.cmp{width:100%;border-collapse:collapse;font-size:18px;background:#fff;border-radius:16px;overflow:hidden}
+.cmp th,.cmp td{padding:12px 14px;border-bottom:2px solid var(--soft);text-align:left;vertical-align:top}
+.cmp th{background:var(--soft)}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mist .card{padding:20px}.mist h3{font-size:20px;margin-bottom:8px;color:var(--red)}
+.mist .fix{color:var(--green);font-weight:700}
+</style>
+<section><div class="wrap">
+  <div class="sh"><span class="n">4</span><h2>Normal vs first vs last</h2></div>
+  <div style="overflow-x:auto"><table class="cmp">
+    <tr><th></th><th>Normal</th><th>First occurrence</th><th>Last occurrence</th></tr>
+    <tr><td><b>On a match</b></td><td><code>return mid</code> at once</td><td>save <code>answer = mid</code>, then go <b>left</b>: <code>high = mid - 1</code></td><td>save <code>answer = mid</code>, then go <b>right</b>: <code>low = mid + 1</code></td></tr>
+    <tr><td><b>Duplicates</b></td><td>returns <i>any</i> copy</td><td>returns the <b>first</b> copy</td><td>returns the <b>last</b> copy</td></tr>
+    <tr><td><b>Time</b></td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+    <tr><td><b>Extra memory</b></td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+  </table></div>
+  <p class="lead" style="margin-top:16px">Bonus: <b>how many times</b> does a number appear? <code>last - first + 1</code>. Two binary searches, even if it appears a million times.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sh"><span class="n">5</span><h2>Common mistakes</h2></div>
+  <div class="mist">
+    <div class="card"><h3>✗ List is not sorted</h3><p style="margin:0 0 8px"><code>[2, 5, 8, 99, 12]</code>, target 12 → returns <code>-1</code> even though 12 is there.</p><p class="fix" style="margin:0">✓ Sort first, or use a normal loop.</p></div>
+    <div class="card"><h3>✗ <code>while low &lt; high</code></h3><p style="margin:0 0 8px">Misses the case where exactly one number is left.</p><p class="fix" style="margin:0">✓ Use <code>while low &lt;= high</code>.</p></div>
+    <div class="card"><h3>✗ <code>low = mid</code></h3><p style="margin:0 0 8px">mid was already checked; the loop can run forever.</p><p class="fix" style="margin:0">✓ Use <code>low = mid + 1</code> and <code>high = mid - 1</code>.</p></div>
+    <div class="card"><h3>✗ Returning on the first match</h3><p style="margin:0 0 8px">With duplicates you get a random copy, not the first or last.</p><p class="fix" style="margin:0">✓ Save <code>answer</code>, keep searching.</p></div>
+    <div class="card"><h3>✗ <code>/</code> instead of <code>//</code></h3><p style="margin:0 0 8px"><code>(0 + 5) / 2</code> is <code>2.5</code>, and a list index can't be a decimal.</p><p class="fix" style="margin:0">✓ Use integer division <code>//</code>.</p></div>
+  </div>
+</div></section>
+
+<style>
+.q{margin-bottom:18px}.q p{font-weight:700;margin:0 0 10px;font-size:20px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font-weight:400;display:flex;gap:10px;align-items:center}
+.opt[aria-pressed=true]{border-color:var(--blue);background:var(--blueSoft)}
+.opt.right{border-color:var(--green);background:var(--greenBg);font-weight:700}
+.opt.wrong{border-color:var(--red);background:var(--redBg)}
+.why{margin-top:8px;font-size:17px;padding:10px 14px;border-radius:12px;background:var(--soft);display:none}.why.on{display:block}
+.score{font-size:24px;font-weight:700;margin-top:10px}
+</style>
+<section id="quiz"><div class="wrap">
+  <div class="sh"><span class="n">6</span><h2>Quick quiz</h2></div>
+  <p class="lead">Pick an answer for each question, then press <b>Check my answers</b>.</p>
+  <div class="card"><div id="quizBox"></div>
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="pri" type="button" id="qCheck">Check my answers</button><button type="button" id="qAgain">Try again</button><span class="err" id="qErr" style="margin:0"></span></div>
+    <div class="score" id="qScore" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+.prac{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.prac a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.prac a:hover{border-color:var(--blue)}
+.prac b{display:block;font-size:19px}.lv{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;margin-top:6px}
+.e{background:var(--greenBg);color:var(--green)}.m{background:#FEF9C3;color:#854D0E}
+footer{padding:40px 0 60px;color:var(--ink3);font-size:16px}
+</style>
+<section><div class="wrap">
+  <div class="sh"><span class="n">7</span><h2>Practise on LeetCode</h2></div>
+  <div class="prac">
+    <a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener"><b>704. Binary Search</b>The normal version. Start here.<br><span class="lv e">Easy</span></a>
+    <a href="https://leetcode.com/problems/search-insert-position/" target="_blank" rel="noopener"><b>35. Search Insert Position</b>Return <code>low</code> when not found.<br><span class="lv e">Easy</span></a>
+    <a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank" rel="noopener"><b>34. First and Last Position</b>Exactly the first / last occurrence above.<br><span class="lv m">Medium</span></a>
+    <a href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank" rel="noopener"><b>74. Search a 2D Matrix</b>Treat the grid as one long sorted list.<br><span class="lv m">Medium</span></a>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Binary search works only on <b>sorted</b> data · Time O(log n) · Extra memory O(1)<br><span style="font-size:18px;color:var(--ink)">Prepared by <b>Charantej</b> · <a href="mailto:germancharan@gmail.com" style="color:var(--blue);font-weight:700">germancharan@gmail.com</a></span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- 1. race ---------- */
+function race(){const v=+$("nSlide").value;let n=Math.round(Math.pow(10,v));if(n<1)n=1;
+  $("nOut").textContent=n.toLocaleString("en-IN");$("linOut").textContent=n.toLocaleString("en-IN");$("binOut").textContent=(Math.floor(Math.log2(n))+1).toLocaleString("en-IN");}
+$("nSlide").addEventListener("input",race);race();
+
+/* ---------- code text ---------- */
+const CODE={
+normal:["def binary_search(nums, target):","    low, high = 0, len(nums) - 1","    while low <= high:","        mid = (low + high) // 2","        if nums[mid] == target:","            return mid","        elif nums[mid] < target:","            low = mid + 1","        else:","            high = mid - 1","    return -1"],
+first:["def first_occurrence(nums, target):","    low, high = 0, len(nums) - 1","    answer = -1","    while low <= high:","        mid = (low + high) // 2","        if nums[mid] == target:","            answer = mid","            high = mid - 1   # go LEFT","        elif nums[mid] < target:","            low = mid + 1","        else:","            high = mid - 1","    return answer"],
+last:["def last_occurrence(nums, target):","    low, high = 0, len(nums) - 1","    answer = -1","    while low <= high:","        mid = (low + high) // 2","        if nums[mid] == target:","            answer = mid","            low = mid + 1    # go RIGHT","        elif nums[mid] < target:","            low = mid + 1","        else:","            high = mid - 1","    return answer"]};
+const KEYLINE={normal:5,first:7,last:7};
+function hl(line){let s=esc(line);
+  s=s.replace(/(#.*)$/,'<span class="cm">$1</span>');
+  s=s.replace(/\b(def|while|if|elif|else|return|and|or|not|in|for)\b/g,'<span class="kw">$1</span>');
+  s=s.replace(/\b(len|binary_search|first_occurrence|last_occurrence|search_range|find|print)\b/g,'<span class="fn">$1</span>');
+  s=s.replace(/(^|[^\w#])(-?\d+)(?![\w])/g,'$1<span class="nu">$2</span>');return s;}
+
+/* ---------- 2. visualiser ---------- */
+const HELP={normal:"Normal search: stop as soon as the target is found.",first:"First occurrence: on a match, save it and keep looking LEFT for an earlier copy.",last:"Last occurrence: on a match, save it and keep looking RIGHT for a later copy."};
+let mode="normal",A=[],T=7,steps=[],k=0,timer=null;
+function build(){const s=[],n=A.length;let lo=0,hi=n-1,ans=-1,ck=0;const ln=mode==="normal"?{init:1,mid:3,eq:mode==="normal"?5:6,lt:7,gt:9,end:10}:{init:1,mid:4,eq:7,lt:9,gt:11,end:12};
+  s.push({lo,hi,mid:null,ans,ck,line:ln.init,msg:"Start. The whole list could hold "+T+", so low = 0 and high = "+(n-1)+"."+(mode!=="normal"?" answer = -1 (nothing found yet).":"")});
+  while(lo<=hi){const mid=Math.floor((lo+hi)/2);ck++;
+    s.push({lo,hi,mid,ans,ck,line:ln.mid,msg:"mid = ("+lo+" + "+hi+") // 2 = "+mid+". The number at index "+mid+" is "+A[mid]+"."});
+    if(A[mid]===T){
+      if(mode==="normal"){s.push({lo,hi,mid,ans:mid,ck,line:5,done:true,ok:true,msg:A[mid]+" equals "+T+". Found it at index "+mid+" after "+ck+" check"+(ck>1?"s":"")+". return "+mid});return s;}
+      ans=mid;
+      if(mode==="first"){s.push({lo,hi:mid-1,mid,ans,ck,line:7,msg:"Match! Save answer = "+mid+". An earlier "+T+" could be on the left, so keep looking LEFT: high = "+(mid-1)+"."});hi=mid-1;}
+      else{s.push({lo:mid+1,hi,mid,ans,ck,line:7,msg:"Match! Save answer = "+mid+". A later "+T+" could be on the right, so keep looking RIGHT: low = "+(mid+1)+"."});lo=mid+1;}
+    }else if(A[mid]<T){s.push({lo:mid+1,hi,mid,ans,ck,line:ln.lt,msg:A[mid]+" is smaller than "+T+", so "+T+" can only be on the RIGHT. Throw away index "+lo+" to "+mid+": low = "+(mid+1)+"."});lo=mid+1;}
+    else{s.push({lo,hi:mid-1,mid,ans,ck,line:ln.gt,msg:A[mid]+" is bigger than "+T+", so "+T+" can only be on the LEFT. Throw away index "+mid+" to "+hi+": high = "+(mid-1)+"."});hi=mid-1;}
+  }
+  const found=ans>=0;
+  s.push({lo,hi,mid:null,ans,ck,line:ln.end,done:true,ok:found,msg:"low ("+lo+") passed high ("+hi+"), so nothing is left to search. "+(found?"The "+(mode==="first"?"first":"last")+" "+T+" is at index "+ans+". return "+ans:T+" is not in the list. return -1")+" ("+ck+" checks)."});return s;}
+function drawCode(){$("codeBox").innerHTML=CODE[mode].map((l,i)=>'<div class="cl'+(i===KEYLINE[mode]&&mode!=="normal"?" key":"")+'" data-l="'+i+'"><i>'+(i+1)+'</i>'+hl(l)+'</div>').join("");}
+function draw(){const s=steps[k],n=A.length;
+  document.querySelectorAll(".arr").forEach(el=>el.style.setProperty("--cols",n));
+  $("idxRow").innerHTML=A.map((_,i)=>"<div>"+i+"</div>").join("");
+  $("cells").innerHTML=A.map((v,i)=>{let c="cell";if(i<s.lo||i>s.hi)c+=" out";if(i===s.mid)c+=" mid";if(i===s.ans)c+=" ans";const st=i===s.ans?"saved answer":i===s.mid?"checking":(i<s.lo||i>s.hi)?"thrown away":"still possible";return '<div class="'+c+'" aria-label="index '+i+', value '+esc(v)+', '+st+'">'+esc(v)+'</div>';}).join("");
+  $("ptrs").innerHTML=A.map((_,i)=>"<div>"+(i===s.lo?'<span class="lo">low ▲</span>':"")+(i===s.mid&&!(s.done&&s.mid===null)?'<span class="mi">mid ▲</span>':"")+(i===s.hi?'<span class="hi">high ▲</span>':"")+"</div>").join("");
+  $("vLo").textContent=s.lo;$("vHi").textContent=s.hi;$("vMi").textContent=s.mid===null?"–":s.mid;
+  $("vAn").textContent=mode==="normal"?(s.done?(s.ok?s.ans:-1):"–"):s.ans;$("vAnL").textContent=mode==="normal"?"result":"answer (saved)";
+  const say=$("say");say.textContent=s.msg;say.className="say"+(s.done?(s.ok?" ok":" no"):"");
+  $("stepc").textContent="Step "+(k+1)+" of "+steps.length+" · checks: "+s.ck;
+  document.querySelectorAll("#codeBox .cl").forEach(el=>el.classList.toggle("on",+el.dataset.l===s.line));
+  $("log").innerHTML=steps.slice(1,k+1).map((x,i)=>'<li class="'+(i===k-1?"cur":"")+'">'+(i+1)+". "+esc(x.msg)+"</li>").join("");const lg=$("log");lg.scrollTop=lg.scrollHeight;
+  $("bBack").disabled=false;$("bNext").textContent=k>=steps.length-1?"Done ✓":"Next step →";}
+function stop(){if(timer){clearInterval(timer);timer=null;$("bPlay").textContent="▶ Auto play";}}
+function load(){stop();$("err").textContent="";$("note").textContent="";
+  const raw=$("arrIn").value.split(/[\s,]+/).filter(Boolean);
+  if(!raw.length){$("err").textContent="Type at least one number.";return false;}
+  if(raw.length>20){$("err").textContent="Use 20 numbers or fewer so they fit on screen.";return false;}
+  const nums=raw.map(Number);if(nums.some(x=>!Number.isFinite(x)||!Number.isInteger(x))){$("err").textContent="Use whole numbers only, separated by commas.";return false;}
+  const tv=$("tIn").value.trim();if(tv===""||!Number.isInteger(+tv)){$("err").textContent="Type a whole number as the target.";return false;}
+  const sorted=[...nums].sort((a,b)=>a-b);if(sorted.some((v,i)=>v!==nums[i])){$("note").textContent="Your list wasn't sorted. Binary search needs sorted data, so it has been sorted for you.";$("arrIn").value=sorted.join(", ");}
+  A=sorted;T=+tv;steps=build();k=0;drawCode();draw();return true;}
+$("setup").addEventListener("submit",e=>{e.preventDefault();load();});
+$("arrIn").addEventListener("input",()=>{$("err").textContent="";});$("tIn").addEventListener("input",()=>{$("err").textContent="";});
+document.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll(".modes button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("modeHelp").textContent=HELP[mode];if(A.length){steps=build();k=0;drawCode();draw();stop();}else load();});
+$("bReset").onclick=()=>{stop();k=0;draw();};
+$("bNext").onclick=()=>{stop();if(k<steps.length-1){k++;draw();}};
+$("bBack").onclick=()=>{stop();if(k>0){k--;draw();}};
+$("bPlay").onclick=()=>{if(timer){stop();return;}if(k>=steps.length-1){k=0;draw();}$("bPlay").textContent="⏸ Pause";timer=setInterval(()=>{if(k<steps.length-1){k++;draw();}else stop();},+$("speed").value);};
+$("speed").onchange=()=>{if(timer){stop();$("bPlay").click();}};
+$("modeHelp").textContent=HELP.normal;load();
+
+/* ---------- 3. line by line ---------- */
+const EXPL={
+normal:[["Defines a function that takes a sorted list nums and the target to find.",0],["The search area starts as the whole list: first index 0 to last index.",0],["Keep going while at least one number is left (low has not passed high).",0],["Find the middle index. // is integer division, so (0 + 15) // 2 = 7.",0],["Is the middle number the one we want?",0],["Yes, so give back its position. Finished.",1],["Middle is too small, so the target can only be on the right…",0],["…throw away the left half, including mid (already checked).",0],["Otherwise the middle is too big…",0],["…throw away the right half, including mid.",0],["Loop ended: nothing left to search, so the target is not in the list. -1 means not found.",0]],
+first:[["Function to find the FIRST position of target.",0],["Search area starts as the whole list.",0],["answer holds the best match so far. -1 means none yet.",0],["Keep going while the search area is not empty.",0],["Find the middle index.",0],["Found a copy of the target…",0],["…save its position (don't return yet: there may be an earlier copy).",0],["Keep looking LEFT for an earlier copy. This is the only change from normal search.",1],["Middle too small: target is on the right…",0],["…so move low past mid.",0],["Middle too big: target is on the left…",0],["…so move high before mid.",0],["Return the leftmost match we saved, or -1.",0]],
+last:[["Function to find the LAST position of target.",0],["Search area starts as the whole list.",0],["answer holds the best match so far. -1 means none yet.",0],["Keep going while the search area is not empty.",0],["Find the middle index.",0],["Found a copy of the target…",0],["…save its position (don't return yet: there may be a later copy).",0],["Keep looking RIGHT for a later copy. This is the only change from normal search.",1],["Middle too small: target is on the right…",0],["…so move low past mid.",0],["Middle too big: target is on the left…",0],["…so move high before mid.",0],["Return the rightmost match we saved, or -1.",0]]};
+const RANGE=`def search_range(nums, target):
+    def find(first):
+        low, high = 0, len(nums) - 1
+        answer = -1
+        while low <= high:
+            mid = (low + high) // 2
+            if nums[mid] == target:
+                answer = mid
+                if first:
+                    high = mid - 1   # keep looking LEFT
+                else:
+                    low = mid + 1    # keep looking RIGHT
+            elif nums[mid] < target:
+                low = mid + 1
+            else:
+                high = mid - 1
+        return answer
+    return [find(True), find(False)]
+
+nums = [1, 2, 2, 3, 5, 7, 7, 7, 7, 9, 10, 12, 12, 15]
+print(search_range(nums, 7))    # [5, 8]
+print(search_range(nums, 6))    # [-1, -1]
+first, last = search_range(nums, 7)
+print(last - first + 1)         # 4  (how many 7s)`;
+const EXAMPLE={normal:'\n\nnums = [2, 5, 8, 12, 16, 23, 38, 45]\nprint(binary_search(nums, 23))   # 5\nprint(binary_search(nums, 50))   # -1',first:'\n\nnums = [1, 2, 2, 3, 5, 7, 7, 7, 7, 9]\nprint(first_occurrence(nums, 7))   # 5',last:'\n\nnums = [1, 2, 2, 3, 5, 7, 7, 7, 7, 9]\nprint(last_occurrence(nums, 7))    # 8'};
+function codeTab(t){document.querySelectorAll("#codeTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  const src=t==="range"?RANGE:CODE[t].join("\n")+EXAMPLE[t];
+  let h='<button type="button" class="copy" data-copy="1">Copy code</button><pre class="full">'+src.split("\n").map(hl).join("\n")+'</pre>';
+  if(t==="range")h+='<p style="margin:0;font-size:18px">One helper <code>find(first)</code> does both jobs: <code>first=True</code> keeps going left, <code>first=False</code> keeps going right. Two binary searches give <code>[first, last]</code>, each O(log n).</p>';
+  else h+='<div style="overflow-x:auto"><table class="lbl"><tr><th>Line</th><th>Code</th><th>What it does and why</th></tr>'+CODE[t].map((l,i)=>'<tr class="'+(EXPL[t][i][1]?"key":"")+'"><td>'+(i+1)+'</td><td>'+hl(l.trim())+'</td><td>'+esc(EXPL[t][i][0])+'</td></tr>').join("")+'</table></div>';
+  $("codePanel").innerHTML=h;$("codePanel").dataset.src=src;}
+$("codeTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)codeTab(b.dataset.t);});
+$("codePanel").addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{navigator.clipboard.writeText($("codePanel").dataset.src).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy code",1500);},()=>{b.textContent="Select and copy";});}catch(x){b.textContent="Select and copy";}});
+codeTab("normal");
+
+/* ---------- 6. quiz ---------- */
+const Q=[
+["Binary search only works when the list is…",["Short","Sorted","Full of different numbers","Made of strings"],1,"It decides which half to throw away by comparing with the middle. That only makes sense if the list is sorted."],
+["A sorted list has 1,000,000 numbers. At most how many checks does binary search need?",["About 20","About 1,000","About 500,000","1,000,000"],0,"Each check halves the list: 1,000,000 → 500,000 → … → 1 takes about 20 halvings (2^20 ≈ 1,048,576)."],
+["nums = [1, 3, 5, 7, 9], target = 7. What is the FIRST mid index?",["1","2","3","4"],1,"low = 0, high = 4, so mid = (0 + 4) // 2 = 2. nums[2] is 5, which is smaller than 7, so we go right."],
+["In FIRST occurrence, after a match we save answer = mid and then…",["return mid","low = mid + 1","high = mid - 1","stop the loop"],2,"An earlier copy can only be on the left, so we drop the right side with high = mid - 1."],
+["Why do we write low = mid + 1 and not low = mid?",["It's faster to type","mid was already checked; low = mid can loop forever","Python needs it","To sort the list"],1,"mid is already known not to be the answer. Keeping it can leave low and high stuck on the same numbers forever."],
+["What is the time complexity of binary search?",["O(1)","O(log n)","O(n)","O(n²)"],1,"The search area halves every step, so the number of steps grows like log₂ n."]];
+let picks=Array(Q.length).fill(-1),checked=false;
+function drawQuiz(){$("quizBox").innerHTML=Q.map((q,i)=>'<div class="q"><p>'+(i+1)+". "+esc(q[0])+'</p><div class="opts">'+q[1].map((o,j)=>{let c="opt";if(checked){if(j===q[2])c+=" right";else if(j===picks[i])c+=" wrong";}return '<button type="button" class="'+c+'" data-q="'+i+'" data-o="'+j+'" aria-pressed="'+(picks[i]===j)+'">'+String.fromCharCode(65+j)+". "+esc(o)+'</button>';}).join("")+'</div><div class="why'+(checked?" on":"")+'">'+(checked?(picks[i]===q[2]?"✓ Correct. ":"✗ Answer: "+String.fromCharCode(65+q[2])+". "):"")+esc(q[3])+'</div></div>').join("");}
+$("quizBox").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b||checked)return;picks[+b.dataset.q]=+b.dataset.o;$("qErr").textContent="";drawQuiz();});
+$("qCheck").onclick=()=>{const miss=picks.filter(p=>p<0).length;if(miss){$("qErr").textContent="Answer all questions first ("+miss+" left).";return;}checked=true;drawQuiz();const sc=picks.filter((p,i)=>p===Q[i][2]).length;$("qScore").textContent="Your score: "+sc+" / "+Q.length+(sc===Q.length?" 🎉 Excellent!":sc>=4?" · Good work!":" · Read the explanations and try again.");};
+$("qAgain").onclick=()=>{picks=Array(Q.length).fill(-1);checked=false;$("qScore").textContent="";$("qErr").textContent="";drawQuiz();};
+drawQuiz();
+}
+</script>
+</body>
+</html>
